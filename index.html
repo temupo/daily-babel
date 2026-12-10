@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily babel gallery</title>
+<meta name="claude:search" content="A one-room gallery that shows a single 30 by 30 pixel image drawn from every possible image. Press Make one for a brand-new random exhibit, step through the exhibit for each day, download it as a PNG or copy a link. Looks like a framed picture on a white gallery wall with a museum placard beside it. Also known as a Library of Babel image generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a gallery, not a toy
+   IDEA one framed exhibit on a museum wall, with its placard beside it
+   PICTURE the exhibit itself, as large as the screen allows, in a thin black frame
+   COLOUR white wall, black ink, gallery-label grey, one red for the button that makes a new one
+   TYPE Spectral (placard titles) + Inter (labels, buttons)
+   LAYOUT laptop: exhibit left, placard right, bottoms aligned; phone: title, exhibit, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#ededed);--muted:light-dark(#6b6b6b,#9a9a9a);--rule:light-dark(#dcdcdc,#333333);--red:light-dark(#c8231f,#ff5a4f);--frame:light-dark(#111111,#000000);--mat:light-dark(#ffffff,#1c1c1c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.room{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,auto) minmax(260px,340px);gap:clamp(28px,5vw,72px);align-items:end;justify-content:center}
+.frame{background:var(--frame);padding:clamp(6px,1vw,10px);box-shadow:0 1px 0 var(--rule),0 18px 30px -22px rgba(0,0,0,.45)}
+.mat{background:var(--mat);padding:clamp(18px,4vw,48px)}
+canvas#art{display:block;width:min(62vh,58vw,640px);height:auto;aspect-ratio:1;image-rendering:pixelated;image-rendering:crisp-edges}
+.placard{display:grid;gap:18px;padding-bottom:4px}
+h1{font:500 clamp(32px,4vw,44px)/1.05 Spectral,Georgia,serif;letter-spacing:-.02em;margin:0}
+.label{border-top:1px solid var(--ink);padding-top:14px;display:grid;gap:6px}
+.label h2{font:500 22px/1.2 Spectral,Georgia,serif;margin:0}
+.label p{margin:0;color:var(--muted);font-size:14px}
+.label p b{color:var(--ink);font-weight:500}
+.odds{font:400 15px/1.5 Spectral,Georgia,serif;color:var(--ink)}
+.id{font:13px/1.45 ui-monospace,Consolas,monospace;color:var(--muted);max-height:4.4em;overflow:hidden;overflow-wrap:anywhere;position:relative}
+.id::after{content:"";position:absolute;inset:auto 0 0 0;height:1.6em;background:linear-gradient(transparent,var(--bg))}
+.actions{display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:0}
+button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;font-size:17px;min-height:52px;width:100%}
+button.primary:hover{background:color-mix(in srgb,var(--red) 88%,#000)}
+button.arrow{width:44px;padding:0;font-size:18px}
+button:disabled{opacity:.35;cursor:default}
+.note{font-size:13px;color:var(--muted);min-height:1.3em;margin:0}
+.about{max-width:1240px;margin:0 auto;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:24px 48px;padding-top:28px;color:var(--muted);font-size:15px}
+.about h3{font:500 17px/1.3 Spectral,Georgia,serif;color:var(--ink);margin:0 0 6px}
+.about p{margin:0}
+.about a{color:var(--ink)}
+sup{font-size:.68em;line-height:0}
+@media(max-width:760px){.room{grid-template-columns:minmax(0,1fr);gap:20px}.placard{display:contents}h1{order:-2}.frame{order:-1;width:100%}canvas#art{width:100%}.actions{order:1}.label{order:2}}
+</style>
+</head>
+<body>
+<main class="band">
+  <div class="room">
+    <div class="frame"><div class="mat"><canvas id="art" width="30" height="30" aria-label="The current exhibit: a 30 by 30 grid of coloured pixels"></canvas></div></div>
+    <div class="placard">
+      <h1>daily-babel</h1>
+      <div class="label">
+        <h2 id="title">Exhibit</h2>
+        <p id="sub">&nbsp;</p>
+        <p class="odds">One of 5.1 × 10<sup>1083</sup> possible images. Every picture that could exist is somewhere in this gallery.</p>
+        <p id="stats">&nbsp;</p>
+        <div class="id" id="id" title="The exhibit ID: one hex digit per pixel"></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="make">Make one</button>
+        <div class="row">
+          <button class="arrow" id="prev" aria-label="Previous day">‹</button>
+          <button id="today">Today's exhibit</button>
+          <button class="arrow" id="next" aria-label="Next day">›</button>
+        </div>
+        <div class="row">
+          <button id="download">Download PNG</button>
+          <button id="copy">Copy link</button>
+        </div>
+        <p class="note" id="note" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</main>
+<section class="band" style="padding-top:0">
+  <div class="about">
+    <div><h3>Every image, one at a time</h3><p>Each exhibit is 30 × 30 pixels in 16 colours. That allows 16<sup>900</sup> different images, a number 1,084 digits long. Nearly all of them look like static. A few are faces, maps and words.</p></div>
+    <div><h3>One for every day</h3><p>Each date always gives the same exhibit, for everyone. Make one draws a fresh exhibit at random instead. It's almost certainly one nobody has ever seen.</p></div>
+    <div><h3>The ID is the image</h3><p>The ID lists the 900 pixels as 900 hex digits. Links carry the whole ID, so the picture lives in the link itself. Code on <a href="https://github.com/temupo/daily-babel">GitHub</a>.</p></div>
+  </div>
+</section>
+<script>
+{
+const SALT = 'daily-babel/v1', GRID = 30, N = GRID * GRID, START = '2027-01-01';
+const PALETTE = ['#0b0b0f','#f4f1ea','#5a5d66','#a9acb3','#d62f2f','#f28a1e','#f6d13a','#3fa34d','#155e45','#3ac2c7','#2c5fd9','#1b235c','#8e4cc9','#e87ab8','#8a552e','#e9c09b'];
+const NAMES = ['ink','paper','slate','fog','red','orange','yellow','green','pine','cyan','blue','navy','violet','pink','brown','sand'];
+const HEX = '0123456789abcdef';
+const $ = id => document.getElementById(id);
+const art = $('art'), ctx = art.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let current = { pixels: null, date: null };
+let anim = 0;
+
+const pad = n => String(n).padStart(2, '0');
+const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const addDays = (s, k) => new Date(parseISO(s) + k * 86400000).toISOString().slice(0, 10);
+const dayNumber = s => Math.round((parseISO(s) - parseISO(START)) / 86400000) + 1;
+const longDate = s => new Date(parseISO(s)).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+// Same as babel.py: SHA-256 of "salt:date" + 4-byte big-endian counter, one pixel per hex digit.
+async function forDate(iso) {
+  const seed = new TextEncoder().encode(`${SALT}:${iso}`);
+  const out = [];
+  for (let c = 0; out.length < N; c++) {
+    const buf = new Uint8Array(seed.length + 4);
+    buf.set(seed);
+    new DataView(buf.buffer).setUint32(seed.length, c);
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
+    for (const b of h) out.push(b >> 4, b & 15);
+  }
+  return out.slice(0, N);
+}
+function randomPixels() {
+  const bytes = crypto.getRandomValues(new Uint8Array(N / 2));
+  const out = [];
+  for (const b of bytes) out.push(b >> 4, b & 15);
+  return out;
+}
+const toId = px => px.map(p => HEX[p]).join('');
+const fromId = id => /^[0-9a-f]{900}$/.test(id) ? [...id].map(c => parseInt(c, 16)) : null;
+
+function paint(px, animate) {
+  cancelAnimationFrame(anim);
+  const put = i => { ctx.fillStyle = PALETTE[px[i]]; ctx.fillRect(i % GRID, (i / GRID) | 0, 1, 1); };
+  if (!animate || reduce) { for (let i = 0; i < N; i++) put(i); return; }
+  const order = [...Array(N).keys()];
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const t0 = performance.now(), dur = 420;
+  let done = 0;
+  const step = now => {
+    const upto = Math.min(N, Math.ceil(N * (now - t0) / dur));
+    for (; done < upto; done++) put(order[done]);
+    if (done < N) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+
+function show(px, date, animate) {
+  current = { pixels: px, date };
+  paint(px, animate);
+  const id = toId(px);
+  if (date) {
+    const n = dayNumber(date);
+    $('title').textContent = n >= 1 ? `Exhibit #${n.toLocaleString('en-US')}` : 'Preview exhibit';
+    $('sub').textContent = longDate(date) + (n >= 1 ? '' : ' · before the first exhibit on January 1, 2027');
+  } else {
+    $('title').textContent = 'Unnumbered exhibit';
+    $('sub').textContent = 'Drawn at random just now';
+  }
+  const counts = Array(16).fill(0);
+  px.forEach(p => counts[p]++);
+  const top = counts.indexOf(Math.max(...counts)), used = counts.filter(Boolean).length;
+  $('stats').innerHTML = `Mostly <b></b> (${counts[top]} pixels) · uses ${used} of 16 colours`;
+  $('stats').querySelector('b').textContent = NAMES[top];
+  $('id').textContent = id;
+  $('prev').disabled = $('next').disabled = !date;
+  history.replaceState(null, '', date ? `#${date}` : `#id=${id}`);
+  $('note').textContent = '';
+}
+
+async function showDate(iso, animate) { show(await forDate(iso), iso, animate); }
+
+$('make').onclick = () => show(randomPixels(), null, true);
+$('today').onclick = () => showDate(localToday(), true);
+$('prev').onclick = () => current.date && showDate(addDays(current.date, -1), true);
+$('next').onclick = () => current.date && showDate(addDays(current.date, 1), true);
+$('download').onclick = () => {
+  const big = document.createElement('canvas');
+  big.width = big.height = 1080;
+  const g = big.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.drawImage(art, 0, 0, 1080, 1080);
+  const a = document.createElement('a');
+  a.download = `exhibit-${current.date || toId(current.pixels).slice(0, 8)}.png`;
+  a.href = big.toDataURL('image/png');
+  a.click();
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href); $('note').textContent = 'Link copied. It contains the whole image.'; }
+  catch { $('note').textContent = 'Copy failed. The address bar has the link.'; }
+};
+
+const h = decodeURIComponent(location.hash.slice(1));
+const fromHash = h.startsWith('id=') ? fromId(h.slice(3).toLowerCase()) : null;
+if (fromHash) show(fromHash, null, false);
+else if (/^\d{4}-\d{2}-\d{2}$/.test(h)) showDate(h, false);
+else showDate(localToday(), false);
+}
+</script>
+</body>
+</html>

@@ -18,6 +18,7 @@ import argparse
 import datetime as dt
 import hashlib
 import math
+import secrets
 import struct
 import zlib
 from pathlib import Path
@@ -268,8 +269,16 @@ def main() -> None:
     sub.add_parser("caption", help="print today's caption").add_argument(
         "--date", type=parse_date, default=dt.date.today())
 
+    r = sub.add_parser("random", help="make a brand-new random exhibit (not tied to any date)")
+    r.add_argument("-o", "--output", type=Path, default=Path("random.png"))
+
     args = p.parse_args()
-    if args.cmd == "decode":
+    if args.cmd == "random":
+        pixels = [b >> s & 0x0F for b in secrets.token_bytes(N_PIXELS // 2) for s in (4, 0)]
+        write_png(args.output, render(pixels), PALETTE)
+        print(args.output)
+        print(to_id(pixels))
+    elif args.cmd == "decode":
         text = Path(args.id).read_text() if Path(args.id).is_file() else args.id
         write_png(args.output, render(from_id(text)), PALETTE)
         print(args.output)

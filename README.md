@@ -26,9 +26,17 @@ Inspired by Jorge Luis Borges' short story *The Library of Babel*.
   compression doesn't blur them into mush.
 - **No dependencies.** Standard-library Python 3.9+. It even writes its own PNGs.
 
+## Web page
+
+`index.html` is a one-page gallery. **Make one** draws a brand-new random exhibit, the arrows
+step through the exhibit for each day, and you can download a 1080×1080 PNG or copy a link that
+contains the whole image. It uses the same algorithm as `babel.py`, so a date gives the
+identical picture in both.
+
 ## Usage
 
 ```bash
+python babel.py random                        # a brand-new random exhibit -> random.png (+ prints its ID)
 python babel.py make                          # today's exhibit -> out/YYYY-MM-DD.png, .txt (caption), .id
 python babel.py make --date 2027-01-01 --days 1000   # a run of 1,000 days
 python babel.py caption --date 2027-03-14     # print a caption
