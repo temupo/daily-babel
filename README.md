@@ -2,6 +2,8 @@
 
 One exhibit a day from the gallery of every possible image.
 
+**[Make one →](https://temupo.github.io/daily-babel/)**
+
 ![Nine days of exhibits](docs/grid-2027-01-01.png)
 
 Each exhibit is a 30×30 grid where every pixel is one of 16 colours. That gives
